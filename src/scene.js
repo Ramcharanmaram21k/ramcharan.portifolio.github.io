@@ -27,16 +27,16 @@ void main(){
  vec2 q=mat2(cos(a),-sin(a),sin(a),cos(a))*p;
  float r=length(p), an=atan(p.y,p.x);
  float f=cloud(p*2.7-t*.021);
- vec3 c=vec3(.014,.012,.018)+vec3(.075,.024,.017)*f;
+ float c=.013*f;
  float d=abs(r-1.);
  float rim=clamp(.48+.37*cos(an-1.95)+.2*cos(an*3.+.3)+.4*(f-.4),.04,1.);
- vec3 fire=vec3(1.,.157,.036);
+ float glow=.41;
  float dust=cloud(p*vec2(6.,4.)+f+t*.036);
- c+=fire*rim*(.24+f*1.9)*exp(-d*2.3)*(.36+dust);
- c+=fire*rim*(.4+1.5*dust)*exp(-d*10.);
- c+=vec3(1.,.46,.22)*rim*(exp(-d*58.)+exp(-d*220.)*2.);
+ c+=glow*rim*(.24+f*1.9)*exp(-d*2.3)*(.36+dust);
+ c+=glow*rim*(.4+1.5*dust)*exp(-d*10.);
+ c+=.84*rim*(exp(-d*58.)+exp(-d*220.)*2.);
  float edge=smoothstep(.991,1.,r);
- c=mix(vec3(.018,.012,.019)+f*vec3(.022,.012,.015)+fire*.19*rim*pow(min(1.,r),12.),c,edge);
+ c=mix(f*.009+glow*.19*rim*pow(min(1.,r),12.),c,edge);
  float tilt=.255+.036*pointer.y+.052*sin(.15*t);
  float bend=.016*sin(q.x*2.1+t*.2);
  vec2 disk=vec2(q.x,(q.y+bend)/tilt);
@@ -55,12 +55,13 @@ void main(){
  // Keep the central type readable across portrait and landscape crops.
  float clear=smoothstep(.32,1.14,abs(p.x));
  visible*=mix(.15,1.,clear);
- c+=visible*(fire*energy+vec3(.48,.28,.16)*energy*energy*.46);
- c+=fire*.13*exp(-abs(q.y)*2.)*dust;
+ visible*=1.-.56*(1.-smoothstep(.25,.68,abs(p.y)))*(1.-smoothstep(1.16,1.52,abs(p.x)));
+ c+=visible*(glow*energy+.22*energy*energy*.46);
+ c+=glow*.13*exp(-abs(q.y)*2.)*dust;
  c*=1.-.63*smoothstep(.95,2.95,r);
  c*=1.-.68*smoothstep(.68,1.,v.y);
  c+=(hash(gl_FragCoord.xy)-.5)*.044;
- gl_FragColor=vec4(c,1.);
+ gl_FragColor=vec4(vec3(c),1.);
 }`;
 
 export function mount(canvas, paused) {
@@ -116,7 +117,7 @@ export function mount(canvas, paused) {
  gl_Position=projectionMatrix*p;float seed=fract(position.x*547.);
  gl_PointSize=clamp((seed*seed*13.)/(-p.z),1.,4.);
  brightness=(.28+.18*sin(t+position.x*40.))*seed;}`,
-      fragmentShader: `varying float brightness;void main(){gl_FragColor=vec4(1.,.84,.72,brightness*(1.-smoothstep(.17,.5,length(gl_PointCoord-.5))));}`,
+      fragmentShader: `varying float brightness;void main(){gl_FragColor=vec4(vec3(1.),brightness*(1.-smoothstep(.17,.5,length(gl_PointCoord-.5))));}`,
     }),
   );
   world.add(stars);
@@ -199,23 +200,23 @@ export function studio(canvas, paused) {
     l.position.set(x, y, z);
     scene.add(l);
   };
-  light(0xffefe0, 4, 6, 3, 3);
-  light(0xff3b13, -5, 1, 0, 4);
+  light(0xffffff, 4, 6, 3, 3);
+  light(0xaaaaaa, -5, 1, 0, 4);
   light(0xffffff, 1, -3, -5, 5);
-  scene.add(new T.HemisphereLight(0xffeee8, 0x3c160d, 1.4));
+  scene.add(new T.HemisphereLight(0xffffff, 0x272727, 1.4));
   const ink = new T.MeshStandardMaterial({
-    color: 0x373231,
+    color: 0x474747,
     metalness: 0.48,
     roughness: 0.31,
   });
   const silver = new T.MeshStandardMaterial({
-    color: 0xe3d9c5,
+    color: 0x999999,
     metalness: 0.46,
     roughness: 0.27,
   });
-  const red = new T.MeshStandardMaterial({
-    color: 0xff390f,
-    emissive: 0xa91b00,
+  const highlight = new T.MeshStandardMaterial({
+    color: 0xeeeeee,
+    emissive: 0x777777,
     roughness: 0.23,
   });
   const models = Array.from({ length: 6 }, () => new T.Group());
@@ -228,22 +229,22 @@ export function studio(canvas, paused) {
   }
   const plate = new RoundedBoxGeometry(2.35, 0.18, 2.35, 3, 0.07);
   for (let i = -4; i <= 4; i++) {
-    add(0, plate, i === 1 ? red : ink, 0, i * 0.27).rotation.y = i * 0.11;
-    add(4, plate, i === -2 ? red : silver, i * 0.115, i * 0.18).rotation.y =
+    add(0, plate, i === 1 ? highlight : ink, 0, i * 0.27).rotation.y = i * 0.11;
+    add(4, plate, i === -2 ? highlight : silver, i * 0.115, i * 0.18).rotation.y =
       i * 0.18;
   }
   for (let i = 0; i < 17; i++) {
     const ring = add(
       1,
       new T.TorusGeometry(1.49, 0.056, 12, 96),
-      i % 4 ? ink : red,
+      i % 4 ? ink : highlight,
     );
     ring.rotation.y = i * 0.184;
     ring.rotation.x = 0.4 * Math.sin(i * 0.33);
   }
   const sphere = new T.SphereGeometry(0.175, 24, 16);
   const corners = new T.IcosahedronGeometry(1.52, 0);
-  add(2, new T.SphereGeometry(0.56, 48, 32), red);
+  add(2, new T.SphereGeometry(0.56, 48, 32), highlight);
   const positions = corners.attributes.position,
     seen = new Set();
   for (let i = 0; i < positions.count; i++) {
@@ -260,7 +261,7 @@ export function studio(canvas, paused) {
   }
   const edges = new T.LineSegments(
     new T.EdgesGeometry(corners),
-    new T.LineBasicMaterial({ color: 0x201815 }),
+    new T.LineBasicMaterial({ color: 0x888888 }),
   );
   models[2].add(edges);
   corners.dispose();
@@ -269,7 +270,7 @@ export function studio(canvas, paused) {
     add(
       3,
       new RoundedBoxGeometry(0.11, 1.15, 0.75, 2, 0.03),
-      i < 6 ? red : ink,
+      i < 6 ? highlight : ink,
       Math.sin(a) * 1.21,
       Math.cos(a) * 1.21,
     ).rotation.set(0, 0, -a);
@@ -280,7 +281,7 @@ export function studio(canvas, paused) {
       add(
         5,
         new RoundedBoxGeometry(0.43, h, 0.43, 2, 0.035),
-        x === z ? red : ink,
+        x === z ? highlight : ink,
         x * 0.5,
         h * 0.5 - 1,
         z * 0.5,

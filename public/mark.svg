@@ -1,5 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-<rect width="48" height="48" rx="10" fill="#090609"/>
-<circle cx="24" cy="24" r="14" fill="none" stroke="#ff5627" stroke-width="2"/>
-<ellipse cx="24" cy="24" rx="23" ry="5" transform="rotate(-23 24 24)" stroke="#ffab62" stroke-width="2" fill="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100">
+<style>@media(prefers-reduced-motion:no-preference){g{animation:tilt 5s ease-in-out infinite alternate}@keyframes tilt{from{transform:rotate(-26deg)}to{transform:rotate(-12deg)}}}</style>
+<circle r="43" stroke="white" stroke-width="4"/>
+<g transform="rotate(-22)"><ellipse rx="51" ry="26" stroke="white" stroke-width="3" fill="none"/><circle cx="49" cy="-7" r="5" fill="white"/></g>
+<path fill="white" stroke="black" stroke-width="4" paint-order="stroke" fill-rule="evenodd" transform="scale(1.32) translate(-27 -14)" d="M0 26V2H15Q26 2 24 13L19 17L26 26H17L9 15V26ZM9 8V13H14Q19 10 15 8ZM26 26V2H34L40 12L46 2H54V26H46V14L40 23L34 14V26Z"/>
 </svg>

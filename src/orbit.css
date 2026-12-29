@@ -1,0 +1,121 @@
+.orbit {
+  display: block;
+  width: 72px;
+  overflow: visible;
+  color: white;
+}
+.brand {
+  width: clamp(54px, 6.2vw, 94px);
+  height: 44px;
+  justify-content: center;
+  border-radius: 50%;
+}
+.brand .orbit {
+  width: 100%;
+  transition:
+    transform 0.38s cubic-bezier(0.2, 0.85, 0.25, 1.4),
+    filter 0.35s;
+}
+main:not(.still) .brand:is(:hover, :focus-visible) .orbit {
+  transform: translate(var(--dx, 0), var(--dy, 0)) scale(1.18);
+  filter: drop-shadow(0 0 7px #fff6);
+}
+.seal .plane {
+  animation: enter-orbit 1.9s cubic-bezier(.18,.82,.25,1) both;
+}
+@keyframes enter-orbit {
+  from { transform: rotate(-156deg); }
+  to { transform: rotate(-22deg); }
+}
+.plane {
+  transform: rotate(var(--tilt, -22deg));
+  transition: transform 0.24s ease-out;
+}
+.corona {
+  filter: drop-shadow(0 0 3px white);
+}
+.satellite {
+  animation: revolve 5s linear infinite;
+  filter: drop-shadow(0 0 2px white);
+}
+@keyframes revolve {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes glint {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.corona {
+  animation: glint 4s infinite;
+}
+.loader {
+  display: grid;
+  place-items: center;
+}
+.seal {
+  position: relative;
+  width: min(72vw, 49svh, 450px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+.seal .orbit {
+  width: 76%;
+  filter: drop-shadow(0 0 22px #ffffff45);
+}
+.seal .satellite {
+  animation-duration: 2.1s;
+}
+.inscription {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  animation: revolve 22s linear infinite;
+  font-family: var(--mono);
+}
+.load-count {
+  position: absolute;
+  bottom: 9svh;
+  font: 13px var(--mono);
+  letter-spacing: 0.12em;
+}
+.name-track {
+  position: absolute;
+  inset: 9% 0 24%;
+  border-radius: 50%;
+  border: 1px solid #ffffffaa;
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.name-track b {
+  position: absolute;
+  left: 0;
+  top: 0;
+  offset-path: ellipse(50% 50% at 50% 50%);
+  background: white;
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  box-shadow:
+    0 0 7px 2px white,
+    0 0 28px 9px #fffa;
+}
+.still .name-track {
+  display: none;
+}
+@media (max-width: 380px) {
+  .brand {
+    width: 44px;
+  }
+  header nav {
+    gap: 3vw;
+  }
+}

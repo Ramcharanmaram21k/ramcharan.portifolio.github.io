@@ -11,6 +11,8 @@ import "@fontsource-variable/manrope";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import projects from "./projects";
 import "./style.css";
+import { Mark, Loader, Brand } from "./Orbit";
+import Portrait from "./Portrait";
 
 gsap.registerPlugin(ScrollTrigger);
 const github = "https://github.com/Ramcharanmaram21k";
@@ -65,22 +67,6 @@ function Socials() {
     </div>
   );
 }
-function Mark() {
-  return (
-    <svg
-      aria-hidden="true"
-      width="51"
-      height="28"
-      viewBox="0 0 58 28"
-      fill="currentColor"
-    >
-      <path
-        fillRule="evenodd"
-        d="M0 26V2H16Q27 2 24 13L20 17L26 26H17L10 15V26ZM10 8V13H14Q19 10 15 8ZM26 26V2H34L40 12L46 2H54V26H46V14L40 23L34 14V26Z"
-      />
-    </svg>
-  );
-}
 const scene = import("./scene");
 function Hero({ paused, toggle, still }) {
   const canvas = useRef();
@@ -92,12 +78,23 @@ function Hero({ paused, toggle, still }) {
     const count = { n: 0 },
       meter = document.querySelector(".meter");
     if (!reduced)
-      intro.to(count, {
-        n: 88,
-        duration: 0.75,
-        ease: "power2.out",
-        onUpdate: () => (meter.textContent = num(Math.round(count.n))),
-      });
+      intro
+        .from(
+          ".seal .orbit",
+          { scale: 0.2, opacity: 0, duration: 1.15, ease: "power3.out" },
+          0,
+        )
+        .from(".inscription", { opacity: 0, duration: 1.1 }, 0)
+        .to(
+          count,
+          {
+            n: 88,
+            duration: 2.6,
+            ease: "sine.out",
+            onUpdate: () => (meter.textContent = num(Math.round(count.n))),
+          },
+          0,
+        );
     function reveal() {
       if (done || !alive) return;
       done = true;
@@ -105,14 +102,24 @@ function Hero({ paused, toggle, still }) {
       intro
         .to(count, {
           n: 100,
-          duration: 0.23,
+          duration: 0.45,
           onUpdate: () => (meter.textContent = Math.round(count.n)),
         })
-        .to(".loader", {
-          clipPath: "inset(0 0 100% 0)",
-          duration: 0.72,
-          ease: "power4.inOut",
+        .to(".inscription,.load-count,.seal .initials", {
+          delay: 0.4,
+          opacity: 0,
+          duration: 0.25,
         })
+        .to(".seal", { scale: 4.5, duration: 0.84, ease: "power3.inOut" }, "<")
+        .to(
+          ".loader",
+          {
+            opacity: 0,
+            duration: 0.72,
+            ease: "power4.inOut",
+          },
+          "<.17",
+        )
         .set(".loader", { display: "none" })
         .from(
           ".sky",
@@ -152,24 +159,12 @@ function Hero({ paused, toggle, still }) {
   }, []);
   return (
     <section className="hero" id="home">
-      {!reduced && (
-        <div className="loader" aria-hidden="true">
-          <Mark />
-          <div className="dial">
-            <span className="meter">00</span>
-            <small>%</small>
-          </div>
-          <small>Ramcharan Maram &nbsp; / &nbsp; Portfolio</small>
-        </div>
-      )}
+      {!reduced && <Loader />}
       <div className="sky">
         <canvas aria-hidden="true" ref={canvas} />
       </div>
       <header>
-        <a className="brand" href="#home" aria-label="Ramcharan Maram home">
-          <Mark />
-          <i />
-        </a>
+        <Brand still={still} />
         <nav>
           <a href="#work">
             Work<sup>06</sup>
@@ -201,6 +196,9 @@ function Hero({ paused, toggle, still }) {
         <span>+</span>
       </div>
       <div className="identity">
+        <div className="name-track" aria-hidden="true">
+          <b />
+        </div>
         <h1 aria-label="Ramcharan Maram">
           {["Ramcharan", "Maram"].map((name) => (
             <div key={name} aria-hidden="true" className="title">
@@ -312,12 +310,10 @@ function Work({ paused }) {
             key={n}
             onClick={() => {
               choose(i);
-              document
-                .querySelector(".exhibit")
-                .scrollIntoView({
-                  block: "center",
-                  behavior: paused.current ? "instant" : "smooth",
-                });
+              document.querySelector(".exhibit").scrollIntoView({
+                block: "center",
+                behavior: paused.current ? "instant" : "smooth",
+              });
             }}
           >
             <sup>{num(i + 1)}</sup>
@@ -372,25 +368,26 @@ function App() {
     <main className={still ? "still" : ""}>
       <Hero paused={paused} still={still} toggle={toggle} />
       <Work paused={paused} />
-      <section id="about">
+      <Portrait still={still} />
+      <section id="profile">
         <div className="section-head">
-          <small>02 / About</small>
+          <small>Profile</small>
           <Time />
         </div>
         <div className="bio">
           <h2>
-            I build systems people can <em>inspect.</em>
+            I start with
+            <br />
+            what can
+            <br />
+            <em>go wrong.</em>
           </h2>
           <div>
             <p>
-              I’m Ramcharan Maram, a software engineer based in Hyderabad. I
-              build backend services and AI applications with Python, Go,
-              PostgreSQL and React.
-            </p>
-            <p>
-              I want people to be able to check what an AI system tells them. In
-              FinRAG, you can open the source behind a number. In PrepDeck, you
-              can compare your first answer with a retry and see what changed.
+              What happens when a worker crashes halfway through a job? I built
+              Nightshift so another worker can take over safely. What if an AI
+              gets a number wrong? In FinRAG, one click takes you to the exact
+              row in the financial report so you can check it yourself.
             </p>
             <hr />
             <small>Experience</small>Software Engineer · Innomax IT Solutions
