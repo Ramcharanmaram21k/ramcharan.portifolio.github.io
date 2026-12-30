@@ -1,6 +1,6 @@
 .portrait {
   position: relative;
-  height: 228svh;
+  height: 205svh;
   background: var(--black);
 }
 .portrait.static {
@@ -8,8 +8,9 @@
 }
 #about {
   position: absolute;
-  bottom: 0;
-  height: 100svh;
+  /* Land a quarter of the way through the sticky portrait travel. */
+  top: calc((100% - 100svh) / 4);
+  height: 1px;
   width: 1px;
 }
 .portrait-stage {
@@ -27,24 +28,11 @@
   font: 12px var(--mono);
   text-transform: uppercase;
 }
-.portrait-type {
-  position: absolute;
-  inset: 10% 7% auto;
-  font:
-    500 min(10.3vw, 15svh)/0.83 "Manrope Variable",
-    sans-serif;
-  text-transform: uppercase;
-  letter-spacing: -0.087em;
-  color: #131313;
-}
-.portrait-type div {
-  text-align: right;
-}
 .portrait-stage img {
   position: absolute;
   left: 50%;
   top: 45%;
-  width: min(19vw, 33svh);
+  width: min(23vw, 39svh);
   height: auto;
   z-index: 1;
 }
@@ -86,16 +74,8 @@
 }
 @media (max-aspect-ratio: 1/1) {
   .portrait-stage img {
-    width: min(55vw, 32svh);
+    width: min(65vw, 37svh);
     top: 42%;
-  }
-  .portrait-type {
-    top: 18%;
-    font-size: 13vw;
-    line-height: 1;
-  }
-  .portrait-type div {
-    margin-top: 24svh;
   }
   .portrait-caption {
     top: 76%;

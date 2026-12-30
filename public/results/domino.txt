@@ -1,0 +1,18 @@
+DOMINO   /   Reverse dependency traversal
+Run date       2026-12-29 UTC
+Revision       f5eb328
+Environment    macOS arm64 | local Python environment
+
+benchmark.py generated a temporary chain of 1,000 Python files. Each file
+after m0 imported its immediate predecessor. The test parsed the files
+and computed reverse impact starting at m0.py.
+
+Captured output
+1000 files: parse 53.3ms, impact 0.19ms
+
+Check passed
+Distance from m0.py to m999.py = 999 hops
+
+Scope
+One local run on generated files. Timing excludes graph rendering and
+language model inference. Real repositories have different graph shapes.

@@ -252,7 +252,8 @@ h1 {
   inset: 0;
   z-index: 20;
   background: #000000;
-  pointer-events: none;
+  touch-action: none;
+  overflow: hidden;
 }
 #work,
 #profile,
@@ -359,16 +360,20 @@ p {
   color: var(--black);
   background: var(--paper);
 }
+#work .section-head {
+  padding-bottom: 20px;
+}
 .index {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  margin-top: 4vw;
-  border-top: 1px solid #444444;
-  gap: 15px;
-  padding-top: 24px;
+  margin-bottom: clamp(24px, 3vw, 54px);
+  border-block: 1px solid #444;
+  gap: 4px 12px;
+  padding-block: 8px;
 }
 .index button {
+  min-height: 40px;
   color: #a0a0a0;
   font-size: clamp(15px, 1.36vw, 28px);
   font-weight: 600;
@@ -385,7 +390,37 @@ p {
 }
 .bio {
   align-items: start;
-  padding: 4vw 0;
+  padding-top: clamp(12px, 2vw, 36px);
+}
+.bio-highlights {
+  display: grid;
+  gap: 10px;
+  margin: clamp(24px, 3vw, 48px) 0 0;
+  padding: 0;
+  list-style: none;
+  color: #ccc;
+  font: clamp(11px, 0.9vw, 14px)/1.5 var(--mono);
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+.bio-highlights li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.bio-highlights li::before {
+  content: "";
+  flex: 0 0 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translateY(-0.15em);
+}
+@media (min-width: 851px) {
+  .bio-heading {
+    position: sticky;
+    top: 5rem;
+  }
 }
 .bio p:first-child {
   margin-top: 0;
@@ -399,7 +434,7 @@ hr {
   border: 0;
   border-top: 1px solid #fff3;
 }
-.bio > div {
+.bio-copy {
   max-width: 530px;
   line-height: 1.55;
   color: #dddddd;
@@ -440,13 +475,12 @@ footer {
     aspect-ratio: 1.25;
   }
   .case,
-  .bio > div {
+  .bio-copy {
     max-width: none;
   }
   .index {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    margin-top: 34px;
+    grid-template-columns: repeat(3, 1fr);
   }
   .pager {
     margin-top: 25px;
@@ -506,6 +540,9 @@ footer {
   .object {
     padding: 14px;
     font-size: 9px;
+  }
+  .index {
+    grid-template-columns: repeat(2, 1fr);
   }
   .index button {
     color: #a0a0a0;

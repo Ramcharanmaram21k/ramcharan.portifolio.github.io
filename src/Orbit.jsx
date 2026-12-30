@@ -50,10 +50,13 @@ export function Mark() {
   );
 }
 
-export function Loader() {
+export function Loader({ skip }) {
   return (
-    <div className="loader" aria-hidden="true">
-      <div className="seal">
+    <div className="loader" data-lenis-prevent="">
+      <button className="skip" onClick={skip}>
+        Skip intro ↗
+      </button>
+      <div className="seal" aria-hidden="true">
         <svg className="inscription" viewBox="-100 -100 200 200">
           <defs>
             <path
@@ -70,7 +73,7 @@ export function Loader() {
         </svg>
         <Mark />
       </div>
-      <div className="load-count">
+      <div className="load-count" aria-hidden="true">
         <span className="meter">00</span> %
       </div>
     </div>

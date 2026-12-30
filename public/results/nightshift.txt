@@ -1,0 +1,27 @@
+NIGHTSHIFT   /   Worker recovery under load
+Run date       2026-12-29 UTC
+Revision       c213df0
+Environment    macOS arm64 | PostgreSQL 17.12 | Redis 8.12.2
+
+chaos.py ran one API and three worker processes against a fresh local
+database. A 16-thread client submitted 100,000 text jobs, each with a
+unique key. The harness killed and restarted a worker three times.
+All three restarts happened to target the same worker process slot.
+
+Captured output (local port removed)
+Restarting worker process
+Restarting worker process
+Restarting worker process
+100000 verified in 45.52s (2196.9 jobs/s including HTTP reads)
+nightshift_slots 9
+nightshift_jobs{state="done"} 100000
+
+Checks passed
+100,000 distinct job IDs
+Every job completed with a word count of 3 for "one two three"
+100,000 completed jobs in the final metrics snapshot
+
+Scope
+This single-machine run includes HTTP result reads. It measures the
+built-in word counter, not external handlers. The restart drill does not
+guarantee a failure during a particular job or exactly-once delivery.

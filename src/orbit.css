@@ -21,11 +21,15 @@ main:not(.still) .brand:is(:hover, :focus-visible) .orbit {
   filter: drop-shadow(0 0 7px #fff6);
 }
 .seal .plane {
-  animation: enter-orbit 1.9s cubic-bezier(.18,.82,.25,1) both;
+  animation: enter-orbit 1.9s cubic-bezier(0.18, 0.82, 0.25, 1) both;
 }
 @keyframes enter-orbit {
-  from { transform: rotate(-156deg); }
-  to { transform: rotate(-22deg); }
+  from {
+    transform: rotate(-156deg);
+  }
+  to {
+    transform: rotate(-22deg);
+  }
 }
 .plane {
   transform: rotate(var(--tilt, -22deg));
@@ -118,4 +122,15 @@ main:not(.still) .brand:is(:hover, :focus-visible) .orbit {
   header nav {
     gap: 3vw;
   }
+}
+.loader .skip {
+  position: absolute;
+  right: var(--pad);
+  top: 4svh;
+  z-index: 1;
+  pointer-events: auto;
+  padding: 12px 16px;
+  border: 1px solid #555;
+  border-radius: 40px;
+  font: 12px var(--mono);
 }

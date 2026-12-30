@@ -1,0 +1,247 @@
+html:has(.expertise[open]) {
+  overflow: hidden;
+}
+.expertise {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: #030303;
+  color: var(--paper);
+  overscroll-behavior: contain;
+}
+.expertise::backdrop {
+  background: black;
+}
+.expert-layout {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: 0 var(--pad);
+  animation: open-expert 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.expert-track {
+  position: relative;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  container-type: size;
+}
+.expert-track:focus-visible {
+  outline: 1px solid #555;
+  outline-offset: -1px;
+}
+.expert-stage {
+  position: sticky;
+  top: 0;
+  height: 0;
+  z-index: 1;
+}
+.expert-art {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 55%;
+  height: 100cqh;
+  background: radial-gradient(ellipse closest-side, #141414, transparent);
+}
+@keyframes open-expert {
+  from {
+    clip-path: inset(48% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.expert-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #333;
+  padding: 2svh 0;
+}
+.expert-top button {
+  gap: 14px;
+  font-size: 14px;
+  min-height: 40px;
+}
+.expert-top span {
+  font: 26px var(--mono);
+}
+.expert-art canvas,
+.expert-art img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  object-fit: contain;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+}
+.expert-art canvas:active {
+  cursor: grabbing;
+}
+.expert-art small {
+  position: absolute;
+  right: 0;
+  bottom: 4%;
+  pointer-events: none;
+  color: #aaa;
+}
+.expert-copy {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  min-height: 100%;
+  width: 45%;
+  display: flex;
+  align-items: center;
+  padding: 3svh 0;
+}
+.expert-copy > div {
+  opacity: calc(1 - var(--distance, 0) * 1.15);
+  transform: translateX(calc(-4vw * var(--distance, 0)))
+    scale(calc(1 - 0.08 * var(--distance, 0)));
+  transform-origin: left center;
+}
+.expert-copy h2 {
+  font-size: min(8.2vw, 14svh);
+  line-height: 0.9;
+  margin: 0.18em 0 0.34em;
+}
+.expert-copy em {
+  display: block;
+}
+.expert-copy strong {
+  font-size: clamp(16px, 1.55vw, 25px);
+  font-weight: 550;
+  letter-spacing: -0.04em;
+}
+.expert-copy small {
+  color: #aaa;
+}
+.expert-copy p {
+  max-width: 410px;
+  color: #c4c4c4;
+  margin: 0.65em 0 1.45em;
+  font-size: clamp(15px, 1.14vw, 20px);
+}
+.expert-copy a,
+.expert-launch {
+  padding: 12px 20px;
+  border: 1px solid #777;
+  border-radius: 50px;
+  font-size: 14px;
+  gap: 14px;
+}
+.expert-copy a:hover,
+.expert-launch:hover {
+  background: white;
+  color: black;
+}
+.expert-foot {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #333;
+  padding: 1.4svh 0;
+}
+.expert-foot:before {
+  content: "";
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 1px;
+  background: white;
+  transform-origin: left;
+  transform: scaleX(var(--read, 0.2));
+}
+.expert-foot button {
+  min-height: 40px;
+  font: 12px var(--mono);
+  text-transform: uppercase;
+}
+.expert-foot small {
+  color: #aaa;
+}
+.expert-launch {
+  margin-bottom: 24px;
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .expert-track {
+    --art: 42cqh;
+  }
+  .expert-art {
+    width: 100%;
+    height: var(--art);
+    background: radial-gradient(ellipse closest-side, #141414, #030303);
+    pointer-events: auto;
+  }
+  .expert-art small {
+    font-size: 9px;
+  }
+  .expert-copy {
+    width: 100%;
+    padding: calc(var(--art) + 8px) 0 18px;
+  }
+  .expert-copy h2 {
+    font-size: 9.7vw;
+    line-height: 1.05;
+  }
+  .expert-copy em {
+    display: inline;
+  }
+  .expert-copy p {
+    margin: 0.6em 0 1em;
+    max-width: none;
+    font-size: 14px;
+  }
+  .expert-copy a {
+    padding: 10px 13px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .expert-top,
+  .expert-foot {
+    padding: 0.6svh 0;
+  }
+  .expert-foot small,
+  .expert-foot button {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .expert-foot small {
+    max-width: 52%;
+  }
+  .expert-copy > div {
+    transform: none;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .expert-copy h2 {
+    font-size: 6vw;
+  }
+  .expert-copy p {
+    font-size: 13px;
+  }
+  .expert-top,
+  .expert-foot {
+    padding: 0;
+  }
+}
+@media (max-width: 680px) {
+  .hero header nav {
+    gap: 3vw;
+    font-size: clamp(11px, 3.05vw, 14px);
+  }
+  .hero header nav svg,
+  .hero header nav sup {
+    display: none;
+  }
+  .hero header .brand {
+    width: 11vw;
+  }
+}

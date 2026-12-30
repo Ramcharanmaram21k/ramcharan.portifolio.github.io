@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import gsap from "gsap";
 import Lenis from "lenis";
@@ -9,10 +10,14 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import "@fontsource-variable/manrope";
 import "@fontsource/ibm-plex-mono/latin-400.css";
+import Share from "./demos/Share";
+import { projectHash, parseProject, slugs } from "./demos/routes.mjs";
 import projects from "./projects";
 import "./style.css";
+import { Lab, demoName } from "./demos/Lab";
 import { Mark, Loader, Brand } from "./Orbit";
 import Portrait from "./Portrait";
+import Expertise from "./Expertise";
 
 gsap.registerPlugin(ScrollTrigger);
 const github = "https://github.com/Ramcharanmaram21k";
@@ -68,13 +73,16 @@ function Socials() {
   );
 }
 const scene = import("./scene");
-function Hero({ paused, toggle, still }) {
-  const canvas = useRef();
+function Hero({ paused, toggle, still, loading, finishIntro, explore }) {
+  const canvas = useRef(),
+    skip = useRef();
   useEffect(() => {
     let alive = true,
       cleanup,
       done = false;
-    const intro = gsap.timeline();
+    const intro = gsap.timeline({ paused: document.hidden });
+    const visibility = () => intro.paused(document.hidden);
+    document.addEventListener("visibilitychange", visibility);
     const count = { n: 0 },
       meter = document.querySelector(".meter");
     if (!reduced)
@@ -98,7 +106,10 @@ function Hero({ paused, toggle, still }) {
     function reveal() {
       if (done || !alive) return;
       done = true;
-      if (reduced) return;
+      if (reduced) {
+        intro.set(".meter", { textContent: "100" }).call(finishIntro, [], 1.2);
+        return;
+      }
       intro
         .to(count, {
           n: 100,
@@ -120,7 +131,7 @@ function Hero({ paused, toggle, still }) {
           },
           "<.17",
         )
-        .set(".loader", { display: "none" })
+        .call(finishIntro)
         .from(
           ".sky",
           { scale: 1.45, opacity: 0, duration: 1.55, ease: "power3.out" },
@@ -143,6 +154,19 @@ function Hero({ paused, toggle, still }) {
           "<.52",
         );
     }
+    skip.current = () => {
+      reveal();
+      intro.progress(1, false);
+    };
+    const escape = (e) => {
+      if (
+        e.key === "Escape" &&
+        document.querySelector(".loader") &&
+        intro.progress() < 1
+      )
+        skip.current();
+    };
+    window.addEventListener("keydown", escape);
     const limit = setTimeout(reveal, 1900);
     Promise.allSettled([
       scene.then(({ mount }) => {
@@ -154,12 +178,15 @@ function Hero({ paused, toggle, still }) {
       alive = false;
       clearTimeout(limit);
       cleanup?.();
+      window.removeEventListener("keydown", escape);
+      document.removeEventListener("visibilitychange", visibility);
       intro.kill();
     };
   }, []);
   return (
     <section className="hero" id="home">
-      {!reduced && <Loader />}
+      {loading &&
+        createPortal(<Loader skip={() => skip.current?.()} />, document.body)}
       <div className="sky">
         <canvas aria-hidden="true" ref={canvas} />
       </div>
@@ -170,6 +197,9 @@ function Hero({ paused, toggle, still }) {
             Work<sup>06</sup>
           </a>
           <a href="#about">About</a>
+          <button aria-haspopup="dialog" onClick={explore}>
+            Expertise
+          </button>
           <a href="#contact">
             Contact <Arrow />
           </a>
@@ -210,25 +240,28 @@ function Hero({ paused, toggle, still }) {
         </h1>
         <div className="role">
           Software <em>&amp;</em> AI Engineer
+          <span>Backend systems · Applied AI · Developer tools</span>
         </div>
       </div>
       <div className="hero-bottom">
         <Time />
         <a className="scroll" href="#work">
           <Arrow deg={90} />
-          Scroll to explore
+          Explore 6 projects
         </a>
         <Socials />
       </div>
     </section>
   );
 }
-function Work({ paused }) {
+function Work({ paused, loading }) {
+  const [demo, launch] = useState(false);
   const [active, set] = useState(0),
     canvas = useRef(),
     studio = useRef(),
     current = useRef(0);
-  const [name, area, stack, summary, details] = projects[active];
+  const [name, area, stack, summary, details, metric, conditions] =
+    projects[active];
   useEffect(() => {
     let alive = true;
     scene
@@ -244,7 +277,31 @@ function Work({ paused }) {
       studio.current?.dispose();
     };
   }, []);
-  function choose(i) {
+  useEffect(() => {
+    function restore() {
+      const route = parseProject(location.hash);
+      launch(route?.open ?? false);
+      if (!route) return;
+      selectProject(route.index);
+      document.getElementById("work").scrollIntoView({ behavior: "instant" });
+    }
+    restore();
+    window.addEventListener("popstate", restore);
+    window.addEventListener("hashchange", restore);
+    return () => {
+      window.removeEventListener("popstate", restore);
+      window.removeEventListener("hashchange", restore);
+    };
+  }, []);
+  function choose(i, open = false, replace = false) {
+    const next = (i + projects.length) % projects.length;
+    const hash = projectHash(next, open);
+    if (location.hash !== hash)
+      history[replace ? "replaceState" : "pushState"](null, "", hash);
+    selectProject(next);
+    launch(open);
+  }
+  function selectProject(i) {
     const next = (i + projects.length) % projects.length;
     if (next === current.current) return;
     current.current = next;
@@ -265,12 +322,38 @@ function Work({ paused }) {
   }
   return (
     <section id="work">
+      {demo && !loading && (
+        <Lab
+          index={active}
+          next={() => choose(active + 1, true, true)}
+          close={() => choose(active, false, true)}
+        />
+      )}
       <div className="section-head">
         <small>01 / Selected work</small>
-        <span>({num(projects.length)})</span>
+        <Share key={active} index={active} />
+      </div>
+      <div className="index" role="group" aria-label="Select a project">
+        {projects.map(([n], i) => (
+          <button aria-pressed={i === active} key={n} onClick={() => choose(i)}>
+            <sup>{num(i + 1)}</sup>
+            {n}
+          </button>
+        ))}
       </div>
       <div className="exhibit">
         <div className="object">
+          <button
+            className="quick-demo"
+            onClick={() => choose(active, true)}
+            aria-label={"Open " + name + " demo"}
+            aria-haspopup="dialog"
+          >
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+              <path fill="currentColor" d="M2 1L11 6L2 11Z" />
+            </svg>{" "}
+            Try demo
+          </button>
           <span>Fig. {num(active + 1)}</span>
           <canvas
             ref={canvas}
@@ -283,10 +366,31 @@ function Work({ paused }) {
             <small>{area}</small>
             <h2>{name}</h2>
             <h3>{summary}</h3>
+            {metric && (
+              <div className="benchmark">
+                <strong>{metric}</strong>
+                <span>{conditions}</span>
+                <a
+                  className="proof"
+                  href={"./results/" + slugs[active] + ".txt"}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  View test report ↗
+                </a>
+              </div>
+            )}
             <p>{details}</p>
             <small>{stack}</small>
           </article>
           <div className="pager">
+            <button
+              className="launch"
+              onClick={() => choose(active, true)}
+              aria-haspopup="dialog"
+            >
+              {demoName(active)} <Arrow />
+            </button>
             <button
               aria-label="Previous project"
               onClick={() => choose(active - 1)}
@@ -303,34 +407,30 @@ function Work({ paused }) {
           </div>
         </div>
       </div>
-      <div className="index">
-        {projects.map(([n], i) => (
-          <button
-            aria-pressed={i === active}
-            key={n}
-            onClick={() => {
-              choose(i);
-              document.querySelector(".exhibit").scrollIntoView({
-                block: "center",
-                behavior: paused.current ? "instant" : "smooth",
-              });
-            }}
-          >
-            <sup>{num(i + 1)}</sup>
-            {n}
-          </button>
-        ))}
-      </div>
     </section>
   );
 }
 function App() {
+  const [expert, setExpert] = useState(false);
+  const opener = useRef(null);
+  function openExpertise(event) {
+    opener.current = event.currentTarget;
+    setExpert(true);
+  }
+  const [loading, setLoading] = useState(true);
   const paused = useRef(reduced),
     [still, set] = useState(reduced);
   function toggle() {
-    paused.current = !paused.current;
-    set(paused.current);
+    set((value) => !value);
   }
+  useEffect(() => {
+    // Freeze the background WebGL scenes while the sculpture is in view.
+    paused.current = still || expert;
+    if (!expert && opener.current) {
+      opener.current.focus({ preventScroll: true });
+      opener.current = null;
+    }
+  }, [still, expert]);
   useEffect(() => {
     if (still) return;
     const lenis = new Lenis({ anchors: true, autoRaf: true });
@@ -365,30 +465,61 @@ function App() {
     };
   }, [still]);
   return (
-    <main className={still ? "still" : ""}>
-      <Hero paused={paused} still={still} toggle={toggle} />
-      <Work paused={paused} />
+    <main inert={loading} className={still ? "still" : ""}>
+      <Hero
+        paused={paused}
+        still={still}
+        toggle={toggle}
+        loading={loading}
+        explore={openExpertise}
+        finishIntro={() => setLoading(false)}
+      />
+      <Work paused={paused} loading={loading} />
       <Portrait still={still} />
+      {expert && <Expertise still={still} close={() => setExpert(false)} />}
       <section id="profile">
         <div className="section-head">
           <small>Profile</small>
           <Time />
         </div>
         <div className="bio">
-          <h2>
-            I start with
-            <br />
-            what can
-            <br />
-            <em>go wrong.</em>
-          </h2>
-          <div>
+          <div className="bio-heading">
+            <h2>
+              Engineer <br />
+              <em>in practice</em>
+            </h2>
+            <ul className="bio-highlights">
+              <li>Hyderabad, India</li>
+              <li>Software &amp; AI systems</li>
+              <li>Open to roles and collaborations</li>
+            </ul>
+          </div>
+          <div className="bio-copy">
             <p>
-              What happens when a worker crashes halfway through a job? I built
-              Nightshift so another worker can take over safely. What if an AI
-              gets a number wrong? In FinRAG, one click takes you to the exact
-              row in the financial report so you can check it yourself.
+              I’m Ramcharan, a Software and AI Engineer based in Hyderabad,
+              India. I’m naturally curious about how things work, why they work
+              the way they do, and how they could be improved.
             </p>
+            <p>
+              I enjoy working through complex problems, understanding different
+              perspectives, and turning ideas into practical, reliable solutions.
+              My interests span software engineering, artificial intelligence,
+              system design, and the intersection of technology and human
+              experience.
+            </p>
+            <p>
+              I’m constantly exploring new technologies, questioning my
+              assumptions, and refining the way I approach engineering. I value
+              simplicity, attention to detail, and the ability to build something
+              genuinely useful.
+            </p>
+            <button
+              className="expert-launch"
+              aria-haspopup="dialog"
+              onClick={openExpertise}
+            >
+              Explore my expertise <span aria-hidden="true">↗</span>
+            </button>
             <hr />
             <small>Experience</small>Software Engineer · Innomax IT Solutions
             <br />
@@ -405,6 +536,7 @@ function App() {
           <Mark />
         </div>
         <div className="contact-title">
+          <p>What’s one thing you wish your software did better?</p>
           <a href={"mailto:" + email}>
             <h2>
               Let’s <em>talk</em> <Arrow />

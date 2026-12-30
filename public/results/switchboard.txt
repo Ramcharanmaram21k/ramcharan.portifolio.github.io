@@ -1,0 +1,19 @@
+SWITCHBOARD   /   Token reservation contention
+Run date       2026-12-29 UTC
+Revision       e335a6b
+Environment    macOS arm64 | Python 3.12 | Redis 8.12.2
+
+A single asyncio client launched 50 concurrent EVAL requests against
+Switchboard's RESERVE script on an isolated Redis instance. Each requested
+10 tokens from the same unused key with a limit of 100. No model was called.
+
+Captured output
+requests=50 admitted=10 rejected=40 used=100
+
+Checks passed
+Sum of accepted reservations = 10
+Value read back from Redis = 100
+
+Scope
+This tests atomic quota enforcement only. The burst animation in the
+portfolio illustrates the same rules locally. It does not contact Redis.
